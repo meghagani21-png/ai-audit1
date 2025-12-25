@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500">
+        <div class="bg-white p-10 rounded-3xl shadow-2xl w-96">
+            <div class="text-center mb-8">
+                <div class="bg-indigo-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800">Budget System</h1>
+                <p class="text-gray-500 mt-2">Secure Access Portal</p>
+            </div>
+            <input type="text" id="user" placeholder="Username" class="w-full px-4 py-3 mb-4 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none">
+            <input type="password" id="pass" placeholder="Password" class="w-full px-4 py-3 mb-6 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none">
+            <button onclick="login()" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 transition">LOGIN</button>
+            <div class="mt-6 bg-gray-100 p-4 rounded-lg">
+                <p class="text-xs text-center text-gray-600 font-mono">
+                    HOD: hod / hod123<br>
+                    Principal: principal / principal123<br>
+                    CEO: ceo / ceo123
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="hidden">
+        <!-- Header -->
+        <nav class="bg-white shadow-lg">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-indigo-600">Budget Management System</h1>
+                    <p class="text-sm text-gray-600">Role: <span id="role" class="font-bold text-indigo-700"></span></p>
+                </div>
+                <button onclick="logout()" class="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600 font-semibold">Logout</button>
+            </div>
+        </nav>
+
+        <!-- HOD Dashboard -->
+        <div id="hodDash" class="hidden max-w-5xl mx-auto p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-4">Submit Budget Request</h2>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-2">Department</label>
+                            <select id="dept" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none">
+                                <option value="">Select Department</option>
+                                <option value="CSE">CSE</option>
+                                <option value="ECE">ECE</option>
+                                <option value="AIML">AIML</option>
+                                <option value="AIDS">AIDS</option>
+                                <option value="EEE">EEE</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-2">Amount (₹)</label>
+                            <input type="number" id="amt" placeholder="Enter amount" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-2">Date</label>
+                        <input type="date" id="dt" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-2">Description</label>
+                        <textarea id="desc" rows="4" placeholder="Purpose of budget..." class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none"></textarea>
+                    </div>
+                    <button onclick="submit()" class="w-full bg-indigo-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-indigo-700 transition">SUBMIT TO PRINCIPAL</button>
+                </div>
+            </div>
+            <div class="mt-6 bg-white rounded-2xl shadow-lg p-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">My Budget Requests</h3>
+                <div id="hodList"></div>
+            </div>
+        </div>
+
+        <!-- Principal Dashboard -->
+        <div id="principalDash" class="hidden max-w-6xl mx-auto p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-4">Pending Budget Requests from HOD</h2>
+                <div id="pending"></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">My Approval History</h3>
+                <div id="processed"></div>
+            </div>
+        </div>
+
+        <!-- CEO Dashboard -->
+        <div id="ceoDash" class="hidden max-w-7xl mx-auto p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-4">All Department Budget Reports (Approved by Principal)</h2>
+                <div id="budgetReport"></div>
+            </div>
+            
+            <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shadow-2xl p-8 text-white">
+                <h3 class="text-2xl font-bold mb-6">Total Budget Allocation</h3>
+                <div id="allocation"></div>
+                <button onclick="generateAudit()" class="mt-6 w-full bg-white text-indigo-600 py-4 rounded-lg font-bold text-lg hover:bg-gray-100 transition">GENERATE AI AUDIT REPORT</button>
+            </div>
+
+            <div id="auditReport" class="hidden mt-6 bg-white rounded-2xl shadow-lg p-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">AI Audit Report</h3>
+                <div id="auditContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CREDS = {hod:{p:'hod123',r:'HOD'},principal:{p:'principal123',r:'Principal'},ceo:{p:'ceo123',r:'CEO'}};
+        let role = null;
+        let data = JSON.parse(localStorage.getItem('budgets'))||[];
+
+        function login() {
+            const u = document.getElementById('user').value.toLowerCase();
+            const p = document.getElementById('pass').value;
+            if(CREDS[u] && CREDS[u].p===p) {
+                role = CREDS[u].r;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                document.getElementById('role').textContent = role;
+                if(role==='HOD') {
+                    document.getElementById('hodDash').classList.remove('hidden');
+                    document.getElementById('dt').value = new Date().toISOString().split('T')[0];
+                    loadHOD();
+                } else if(role==='Principal') {
+                    document.getElementById('principalDash').classList.remove('hidden');
+                    loadPrincipal();
+                } else {
+                    document.getElementById('ceoDash').classList.remove('hidden');
+                    loadCEO();
+                }
+            } else alert('Invalid credentials!');
+        }
+
+        function logout() {
+            role = null;
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('hodDash').classList.add('hidden');
+            document.getElementById('principalDash').classList.add('hidden');
+            document.getElementById('ceoDash').classList.add('hidden');
+            document.getElementById('user').value = '';
+            document.getElementById('pass').value = '';
+        }
+
+        function submit() {
+            const dept = document.getElementById('dept').value;
+            const amt = document.getElementById('amt').value;
+            const dt = document.getElementById('dt').value;
+            const desc = document.getElementById('desc').value;
+            if(!dept||!amt||!dt||!desc) return alert('Please fill all fields!');
+            data.push({
+                id:Date.now(),
+                dept,
+                amt:parseFloat(amt),
+                dt,
+                desc,
+                status:'Pending',
+                by:'HOD',
+                approvedBy:null,
+                approvalDate:null
+            });
+            localStorage.setItem('budgets',JSON.stringify(data));
+            alert('✅ Budget request sent to Principal!\nStatus: Pending Approval');
+            document.getElementById('dept').value='';
+            document.getElementById('amt').value='';
+            document.getElementById('desc').value='';
+            document.getElementById('dt').value = new Date().toISOString().split('T')[0];
+            loadHOD();
+        }
+
+        function loadHOD() {
+            let html = '<table class="w-full"><thead class="bg-gray-100"><tr><th class="px-4 py-3 text-left font-bold">Department</th><th class="px-4 py-3 text-left font-bold">Amount</th><th class="px-4 py-3 text-left font-bold">Date</th><th class="px-4 py-3 text-left font-bold">Status</th><th class="px-4 py-3 text-left font-bold">Approved By</th></tr></thead><tbody>';
+            data.forEach(d=>{
+                const c = d.status==='Approved'?'bg-green-100 text-green-800':d.status==='Rejected'?'bg-red-100 text-red-800':'bg-yellow-100 text-yellow-800';
+                const approver = d.approvedBy ? `<span class="text-green-600 font-semibold">${d.approvedBy}</span>` : '<span class="text-gray-400">-</span>';
+                html+=`<tr class="border-b"><td class="px-4 py-3">${d.dept}</td><td class="px-4 py-3 font-bold">₹${d.amt.toLocaleString()}</td><td class="px-4 py-3">${d.dt}</td><td class="px-4 py-3"><span class="px-3 py-1 rounded-full text-xs font-bold ${c}">${d.status}</span></td><td class="px-4 py-3">${approver}</td></tr>`;
+            });
+            html+='</tbody></table>';
+            document.getElementById('hodList').innerHTML = data.length?html:'<p class="text-gray-500 text-center py-4">No requests yet</p>';
+        }
+
+        function loadPrincipal() {
+            const pend = data.filter(d=>d.status==='Pending');
+            const proc = data.filter(d=>d.status!=='Pending');
+            
+            let html1 = '<table class="w-full"><thead class="bg-gray-100"><tr><th class="px-4 py-3 text-left font-bold">Department</th><th class="px-4 py-3 text-left font-bold">Amount</th><th class="px-4 py-3 text-left font-bold">Date</th><th class="px-4 py-3 text-left font-bold">Description</th><th class="px-4 py-3 text-left font-bold">Action</th></tr></thead><tbody>';
+            pend.forEach(d=>{
+                html1+=`<tr class="border-b hover:bg-gray-50"><td class="px-4 py-3"><span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold">${d.dept}</span></td><td class="px-4 py-3 font-bold text-lg">₹${d.amt.toLocaleString()}</td><td class="px-4 py-3">${d.dt}</td><td class="px-4 py-3 text-sm">${d.desc}</td><td class="px-4 py-3"><button onclick="approve(${d.id})" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 font-bold mr-2">APPROVE</button><button onclick="reject(${d.id})" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 font-bold">REJECT</button></td></tr>`;
+            });
+            html1+='</tbody></table>';
+            document.getElementById('pending').innerHTML = pend.length?html1:'<p class="text-gray-500 text-center py-8">✅ No pending requests from HOD</p>';
+
+            let html2 = '<table class="w-full"><thead class="bg-gray-100"><tr><th class="px-4 py-3 text-left font-bold">Department</th><th class="px-4 py-3 text-left font-bold">Amount</th><th class="px-4 py-3 text-left font-bold">Status</th><th class="px-4 py-3 text-left font-bold">Date</th></tr></thead><tbody>';
+            proc.forEach(d=>{
+                const c = d.status==='Approved'?'bg-green-100 text-green-800':'bg-red-100 text-red-800';
+                html2+=`<tr class="border-b"><td class="px-4 py-3">${d.dept}</td><td class="px-4 py-3 font-bold">₹${d.amt.toLocaleString()}</td><td class="px-4 py-3"><span class="px-3 py-1 rounded-full text-xs font-bold ${c}">${d.status}</span></td><td class="px-4 py-3 text-sm">${d.approvalDate}</td></tr>`;
+            });
+            html2+='</tbody></table>';
+            document.getElementById('processed').innerHTML = proc.length?html2:'<p class="text-gray-500 text-center py-4">No approval history</p>';
+        }
+
+        function approve(id) {
+            const d = data.find(d=>d.id===id);
+            d.status='Approved';
+            d.approvedBy='Principal';
+            d.approvalDate=new Date().toISOString().split('T')[0];
+            localStorage.setItem('budgets',JSON.stringify(data));
+            alert('✅ Budget APPROVED!\nThis will be sent to CEO for final allocation.');
+            loadPrincipal();
+        }
+
+        function reject(id) {
+            const d = data.find(d=>d.id===id);
+            d.status='Rejected';
+            d.approvedBy='Principal';
+            d.approvalDate=new Date().toISOString().split('T')[0];
+            localStorage.setItem('budgets',JSON.stringify(data));
+            alert('❌ Budget REJECTED!\nHOD will be notified.');
+            loadPrincipal();
+        }
+
+        function loadCEO() {
+            const appr = data.filter(d=>d.status==='Approved');
+            
+            if(!appr.length) {
+                document.getElementById('budgetReport').innerHTML='<p class="text-gray-500 text-center py-8">No approved budgets from Principal yet</p>';
+                document.getElementById('allocation').innerHTML='<p class="text-center opacity-80">Waiting for Principal approvals...</p>';
+                return;
+            }
+            
+            let tot=0;
+            let html='<table class="w-full"><thead class="bg-gray-100"><tr><th class="px-4 py-3 text-left font-bold">Department</th><th class="px-4 py-3 text-left font-bold">Amount Requested</th><th class="px-4 py-3 text-left font-bold">Date</th><th class="px-4 py-3 text-left font-bold">Description</th><th class="px-4 py-3 text-left font-bold">Approved By</th></tr></thead><tbody>';
+            appr.forEach(d=>{
+                tot+=d.amt;
+                html+=`<tr class="border-b hover:bg-gray-50"><td class="px-4 py-3"><span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-xs font-bold">${d.dept}</span></td><td class="px-4 py-3 font-bold text-lg text-indigo-600">₹${d.amt.toLocaleString()}</td><td class="px-4 py-3">${d.dt}</td><td class="px-4 py-3 text-sm">${d.desc}</td><td class="px-4 py-3"><span class="text-green-600 font-semibold">${d.approvedBy}</span><br><span class="text-xs text-gray-500">${d.approvalDate}</span></td></tr>`;
+            });
+            html+='</tbody></table>';
+            document.getElementById('budgetReport').innerHTML=html;
+
+            const depts={};
+            appr.forEach(d=>{depts[d.dept]=(depts[d.dept]||0)+d.amt;});
+            
+            let alloc='<div class="grid grid-cols-2 gap-4 mb-6">';
+            for(let k in depts) {
+                const pct=((depts[k]/tot)*100).toFixed(1);
+                alloc+=`<div class="bg-white bg-opacity-20 p-4 rounded-lg"><p class="text-sm opacity-90">${k} Department</p><p class="text-2xl font-bold">₹${depts[k].toLocaleString()}</p><p class="text-xs opacity-75">${pct}% of total</p></div>`;
+            }
+            alloc+=`</div><div class="bg-white bg-opacity-30 p-6 rounded-lg text-center"><p class="text-lg opacity-90 mb-2">TOTAL BUDGET ALLOCATION</p><p class="text-5xl font-bold">₹${tot.toLocaleString()}</p><p class="text-sm opacity-75 mt-2">${appr.length} Approved Requests</p></div>`;
+            document.getElementById('allocation').innerHTML=alloc;
+        }
+
+        function generateAudit() {
+            const appr=data.filter(d=>d.status==='Approved');
+            const pend=data.filter(d=>d.status==='Pending').length;
+            const rejt=data.filter(d=>d.status==='Rejected').length;
+            
+            if(!appr.length) return alert('No approved budgets to analyze!');
+            
+            let tot=0,depts={};
+            appr.forEach(d=>{tot+=d.amt;depts[d.dept]=(depts[d.dept]||0)+d.amt;});
+            let breakdown='';
+            for(let k in depts) breakdown+=`• ${k}: ₹${depts[k].toLocaleString()} (${((depts[k]/tot)*100).toFixed(1)}%)\n`;
+            const top=Object.keys(depts).reduce((a,b)=>depts[a]>depts[b]?a:b);
+            const rate=((appr.length/data.length)*100).toFixed(1);
+            
+            const rpt=`
+📊 CEO BUDGET AUDIT REPORT
+${'━'.repeat(70)}
+
+EXECUTIVE SUMMARY
+${'━'.repeat(70)}
+Total Budget Allocated: ₹${tot.toLocaleString()}
+Approved Requests: ${appr.length}
+Analysis Period: ${appr[0].dt} to ${appr[appr.length-1].dt}
+
+WORKFLOW STATUS
+${'━'.repeat(70)}
+✅ Approved by Principal: ${appr.length}
+⏳ Pending at Principal: ${pend}
+❌ Rejected by Principal: ${rejt}
+📊 Overall Approval Rate: ${rate}%
+
+DEPARTMENT-WISE ALLOCATION
+${'━'.repeat(70)}
+${breakdown}
+
+FINANCIAL INSIGHTS
+${'━'.repeat(70)}
+🎯 Highest Allocation: ${top} Department
+💰 Average Budget: ₹${(tot/appr.length).toFixed(0).toLocaleString()}
+📈 Total Requests: ${data.length}
+✨ Budget Efficiency: ${rate>70?'Excellent':rate>50?'Good':'Needs Improvement'}
+🏆 Most Active: ${top}
+
+STRATEGIC RECOMMENDATIONS
+${'━'.repeat(70)}
+1. Monitor ${top} department spending patterns
+2. Set quarterly budget caps per department
+3. Review ${pend} pending requests with Principal
+4. Implement cost-optimization strategies
+5. Create reserve fund for emergencies
+6. Conduct bi-annual budget review meetings
+
+COMPLIANCE & GOVERNANCE
+${'━'.repeat(70)}
+Approval Workflow: ✅ HOD → Principal → CEO
+Authorization: ✅ All budgets approved by Principal
+Documentation: ✅ Complete records maintained
+Risk Assessment: ${rate>80?'✅ Low Risk':rate>60?'⚠️ Medium Risk':'❌ High Risk'}
+Financial Health: ${tot>500000?'Strong':'Moderate'}
+
+BUDGET DISTRIBUTION ANALYSIS
+${'━'.repeat(70)}
+${Object.keys(depts).map(k=>`${k}: ${'█'.repeat(Math.round((depts[k]/tot)*20))} ${((depts[k]/tot)*100).toFixed(1)}%`).join('\n')}
+
+CONCLUSION
+${'━'.repeat(70)}
+CEO has allocated total budget of ₹${tot.toLocaleString()} across
+${Object.keys(depts).length} departments. The approval rate of ${rate}%
+indicates ${rate>70?'efficient':'moderate'} budget management.
+
+Prepared by: CEO
+Report Generated: ${new Date().toLocaleString()}
+Authority: Final Budget Allocation Approved
+            `;
+            
+            document.getElementById('auditReport').classList.remove('hidden');
+            document.getElementById('auditContent').innerHTML=`<pre class="bg-gradient-to-br from-gray-900 to-gray-800 text-green-400 p-8 rounded-xl text-sm font-mono whitespace-pre-wrap overflow-x-auto shadow-2xl border-4 border-green-500">${rpt}</pre>`;
+            document.getElementById('auditReport').scrollIntoView({behavior:'smooth'});
+        }
+    </script>
+</body>
+</html>
